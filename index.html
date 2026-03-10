@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contropia — Brand Recommendations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0d;
+      --surface: rgba(255,255,255,0.04);
+      --surface-hover: rgba(255,255,255,0.08);
+      --border: rgba(255,255,255,0.1);
+      --text: #f5f5f7;
+      --text-muted: #a1a1a6;
+      --accent: #ff6b4a;
+      --accent-2: #00d4aa;
+      --glow: rgba(255,107,74,0.3);
+      --radius: 16px;
+      --font: 'Outfit', sans-serif;
+      --font-display: 'Playfair Display', serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated gradient background */
+    .bg-gradient {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: 
+        radial-gradient(ellipse 80% 50% at 20% 20%, rgba(255,107,74,0.15) 0%, transparent 50%),
+        radial-gradient(ellipse 60% 40% at 80% 80%, rgba(0,212,170,0.12) 0%, transparent 50%),
+        radial-gradient(ellipse 50% 30% at 50% 50%, rgba(255,107,74,0.06) 0%, transparent 60%);
+      animation: bgPulse 12s ease-in-out infinite alternate;
+    }
+    @keyframes bgPulse {
+      from { opacity: 0.8; transform: scale(1); }
+      to { opacity: 1; transform: scale(1.05); }
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-image: 
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    /* Header / Hero */
+    header {
+      text-align: center;
+      padding: 4rem 0 3rem;
+      animation: fadeInDown 0.8s ease-out;
+    }
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .logo {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 6vw, 3.5rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff 0%, #ff6b4a 50%, #00d4aa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+    .tagline {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      font-weight: 400;
+    }
+
+    /* Customer selector */
+    .selector-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      margin: 2rem auto 3rem;
+      max-width: 480px;
+      backdrop-filter: blur(20px);
+      animation: fadeInUp 0.8s ease-out 0.2s both;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .selector-card label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 0.75rem;
+      color: var(--text-muted);
+    }
+    .selector-row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    select {
+      flex: 1;
+      min-width: 200px;
+      padding: 0.9rem 1rem;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 1rem;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    select:hover, select:focus {
+      border-color: var(--accent);
+      outline: none;
+      box-shadow: 0 0 0 3px var(--glow);
+    }
+    .btn {
+      padding: 0.9rem 1.75rem;
+      background: linear-gradient(135deg, var(--accent), #ff8a6a);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-family: var(--font);
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      white-space: nowrap;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(255,107,74,0.4);
+    }
+    .btn:active { transform: translateY(0); }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Loading state */
+    .loading {
+      text-align: center;
+      padding: 4rem 0;
+      animation: fadeInUp 0.5s ease-out;
+    }
+    .spinner {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 1rem;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Error */
+    .error-msg {
+      background: rgba(255,107,74,0.15);
+      border: 1px solid rgba(255,107,74,0.3);
+      border-radius: var(--radius);
+      padding: 1rem 1.5rem;
+      color: #ff8a7a;
+      margin: 2rem 0;
+      animation: fadeInUp 0.4s ease-out;
+    }
+
+    /* Sections */
+    .section {
+      margin-bottom: 3.5rem;
+      animation: fadeInUp 0.6s ease-out both;
+    }
+    .section.recommended { animation-delay: 0.1s; }
+    .section.similar { animation-delay: 0.2s; }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .section-title .icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+    .section.recommended .section-title .icon { background: linear-gradient(135deg, #ff6b4a, #ff8a6a); }
+    .section.similar .section-title .icon { background: linear-gradient(135deg, #00d4aa, #00f5c4); }
+
+    /* Product grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      transition: all 0.3s ease;
+      animation: cardIn 0.6s ease-out both;
+      position: relative;
+      overflow: hidden;
+    }
+    .product-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .product-card:hover {
+      background: var(--surface-hover);
+      border-color: rgba(255,107,74,0.3);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+    }
+    .product-card:hover::before { opacity: 1; }
+    .section.similar .product-card::before {
+      background: linear-gradient(90deg, var(--accent-2), transparent);
+    }
+    .section.similar .product-card:hover { border-color: rgba(0,212,170,0.3); }
+    .product-card:nth-child(1) { animation-delay: 0.15s; }
+    .product-card:nth-child(2) { animation-delay: 0.2s; }
+    .product-card:nth-child(3) { animation-delay: 0.25s; }
+    .product-card:nth-child(4) { animation-delay: 0.3s; }
+    .product-card:nth-child(5) { animation-delay: 0.35s; }
+    .product-card:nth-child(6) { animation-delay: 0.4s; }
+    .product-card:nth-child(7) { animation-delay: 0.45s; }
+    .product-card:nth-child(8) { animation-delay: 0.5s; }
+    .product-card:nth-child(9) { animation-delay: 0.55s; }
+    .product-card:nth-child(10) { animation-delay: 0.6s; }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .product-placeholder {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 3rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.25);
+      background: linear-gradient(145deg, rgba(255,107,74,0.12) 0%, rgba(0,212,170,0.08) 50%, rgba(255,255,255,0.04) 100%);
+      border: 1px solid var(--border);
+      transition: transform 0.3s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .product-placeholder img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 12px;
+      position: relative;
+      z-index: 1;
+    }
+    .product-placeholder .ph-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 0;
+    }
+    .product-placeholder.img-failed img { display: none !important; }
+    .product-placeholder.img-failed .ph-fallback { display: flex !important; }
+    .product-card:hover .product-placeholder {
+      transform: scale(1.02);
+      box-shadow: inset 0 0 30px rgba(255,107,74,0.1);
+    }
+    .product-name {
+      font-weight: 500;
+      font-size: 1.05rem;
+      margin-bottom: 0.5rem;
+      line-height: 1.3;
+    }
+    .product-price {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 1.25rem;
+    }
+    .product-id {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--text-muted);
+    }
+    .empty-state p { margin-bottom: 0.5rem; }
+
+    /* Floating orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.4;
+      pointer-events: none;
+      z-index: 0;
+      animation: float 20s ease-in-out infinite;
+    }
+    .orb-1 { width: 400px; height: 400px; background: var(--accent); top: -100px; right: -100px; animation-delay: 0s; }
+    .orb-2 { width: 300px; height: 300px; background: var(--accent-2); bottom: -50px; left: -50px; animation-delay: -7s; }
+    @keyframes float {
+      0%, 100% { transform: translate(0,0) scale(1); }
+      33% { transform: translate(30px,-30px) scale(1.05); }
+      66% { transform: translate(-20px,20px) scale(0.95); }
+    }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="bg-gradient"></div>
+  <div class="grid-overlay"></div>
+
+  <div class="container">
+    <header>
+      <h1 class="logo">Contropia</h1>
+      <p class="tagline">Discover brands & products tailored to you</p>
+    </header>
+
+    <div class="selector-card">
+      <label for="customer">Select a customer</label>
+      <div class="selector-row">
+        <select id="customer">
+          <option value="">Loading customers...</option>
+        </select>
+        <button class="btn" id="fetch" disabled>Get recommendations</button>
+      </div>
+    </div>
+
+    <div id="loading" class="loading" style="display:none;">
+      <div class="spinner"></div>
+      <p>Finding your perfect picks...</p>
+    </div>
+
+    <div id="error" class="error-msg" style="display:none;"></div>
+
+    <div id="results" style="display:none;">
+      <section class="section recommended">
+        <h2 class="section-title"><span class="icon">✦</span> Recommended for you</h2>
+        <div class="product-grid" id="recommended-grid"></div>
+      </section>
+      <section class="section similar">
+        <h2 class="section-title"><span class="icon">◇</span> You might also like</h2>
+        <div class="product-grid" id="similar-grid"></div>
+      </section>
+    </div>
+
+    <div id="empty" class="empty-state">
+      <p>Select a customer and click <strong>Get recommendations</strong> to see personalized product picks.</p>
+    </div>
+  </div>
+
+  <script>
+    const customerSelect = document.getElementById('customer');
+    const fetchBtn = document.getElementById('fetch');
+    const loading = document.getElementById('loading');
+    const error = document.getElementById('error');
+    const results = document.getElementById('results');
+    const empty = document.getElementById('empty');
+    const recGrid = document.getElementById('recommended-grid');
+    const simGrid = document.getElementById('similar-grid');
+
+    async function loadCustomers() {
+      try {
+        const res = await fetch('/api/customers');
+        const customers = await res.json();
+        if (!res.ok) throw new Error(customers.error || 'Failed to load customers');
+        customerSelect.innerHTML = '<option value="">— Choose a customer —</option>' +
+          customers.map(c => `<option value="${c.customer_no}">${c.customer_name || 'Customer'} #${c.customer_no}</option>`).join('');
+        fetchBtn.disabled = false;
+      } catch (e) {
+        customerSelect.innerHTML = '<option value="">Error loading customers</option>';
+        showError(e.message);
+      }
+    }
+
+    function showError(msg) {
+      error.textContent = msg;
+      error.style.display = 'block';
+      setTimeout(() => { error.style.display = 'none'; }, 5000);
+    }
+
+    function productCard(p, type) {
+      const initial = (p.name || '?')[0].toUpperCase();
+      const price = typeof p.price === 'number' ? '$' + p.price.toFixed(2) : p.price;
+      const seed = String(p.id).split('').reduce((a,c)=>a+c.charCodeAt(0),0) % 1000;
+      const imgUrl = `https://picsum.photos/seed/product${seed}/400/400`;
+      return `
+        <div class="product-card">
+          <div class="product-placeholder">
+            <img src="${imgUrl}" alt="" loading="lazy" onerror="this.parentElement.classList.add('img-failed')">
+            <span class="ph-fallback" style="display:none">${initial}</span>
+          </div>
+          <div class="product-name">${escapeHtml(p.name || 'Unknown')}</div>
+          <div class="product-price">${escapeHtml(String(price))}</div>
+          <div class="product-id">ID: ${escapeHtml(String(p.id))}</div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(s) {
+      const div = document.createElement('div');
+      div.textContent = s;
+      return div.innerHTML;
+    }
+
+    fetchBtn.addEventListener('click', async () => {
+      const uid = customerSelect.value;
+      if (!uid) {
+        showError('Please select a customer');
+        return;
+      }
+      loading.style.display = 'block';
+      results.style.display = 'none';
+      empty.style.display = 'none';
+      error.style.display = 'none';
+      try {
+        const res = await fetch(`/api/recommendations?user_id=${encodeURIComponent(uid)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Request failed');
+        loading.style.display = 'none';
+        recGrid.innerHTML = (data.recommended || []).map(p => productCard(p, 'rec')).join('');
+        simGrid.innerHTML = (data.similar || []).map(p => productCard(p, 'sim')).join('');
+        empty.style.display = 'none';
+        results.style.display = 'block';
+      } catch (e) {
+        loading.style.display = 'none';
+        showError(e.message);
+      }
+    });
+
+    loadCustomers();
+  </script>
+</body>
+</html>
